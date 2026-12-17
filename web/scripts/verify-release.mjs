@@ -121,8 +121,9 @@ async function verifyDraftTransition() {
     const results = await page.evaluate(async () => {
       const pagefind = await import("/pagefind/pagefind.js");
       await pagefind.options({ baseUrl: "/" });
-      const publishedTerm = await pagefind.search("quasarclockworkfixture");
-      const draftTerm = await pagefind.search("privatedraftsentinel");
+      // Exact terms avoid fuzzy matches against unrelated content (for example, a lone Q).
+      const publishedTerm = await pagefind.search('"quasarclockworkfixture"');
+      const draftTerm = await pagefind.search('"privatedraftsentinel"');
       return { formerPublished: publishedTerm.results.length, draft: draftTerm.results.length };
     });
     assert.deepEqual(results, { formerPublished: 0, draft: 0 }, "Draft text must be absent from the real Pagefind index");
